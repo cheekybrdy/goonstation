@@ -33,18 +33,9 @@ var/global
 	// like "[LEVEL_MOD]" = FOOBAR_SHITFUCK_FUCKFACE
 	// The byond object tree output gets completely fucked in the ass and generates
 	// broken xml
+	// Index = Admin rank integer as defined in _std/defines/admin.dm
 	list/contextFlags = list(0,cFlagsMod,cFlagsSa,0,0,cFlagsShitguy,0,0)
 
-	/*
-	8 = LEVEL_HOST
-	7 = LEVEL_CODER
-	6 = LEVEL_ADMIN
-	5 = LEVEL_PA
-	4 = LEVEL_IA
-	3 = LEVEL_SA
-	2 = LEVEL_MOD
-	1 = LEVEL_BABBY
-	*/
 
 //On client, created on login
 /datum/chatOutput
@@ -202,7 +193,7 @@ var/global
 
 			//Uh oh this fucker has a history of playing on a banned account!!
 			if (length(found) && found["ckey"] != src.owner.ckey)
-				message_admins("[key_name(src.owner)] has a cookie from a banned account! (Matched: [found["ckey"]], [found["ip"]], [found["compid"]])")
+				message_admins("[key_name(src.owner)] has a cookie from a banned account! (Matched: [found["ckey"]], [found["ip"]], [found["compid"]])", exclude_tempmins = TRUE)
 				logTheThing(LOG_DEBUG, src.owner, "has a cookie from a banned account! (Matched: [found["ckey"]], [found["ip"]], [found["compid"]])")
 				logTheThing(LOG_DIARY, src.owner, "has a cookie from a banned account! (Matched: [found["ckey"]], [found["ip"]], [found["compid"]])", "debug")
 
@@ -306,7 +297,8 @@ var/global
 
 /datum/chatOutput/proc/playMusic(url, volume, fromTopic = FALSE)
 	if (!url || !volume) return
-	var/data = json_encode(list("playMusic" = url, "volume" = volume / 100, "fromTopic" = fromTopic))
+	// the browser can't play above 100% and ignores larger values
+	var/data = json_encode(list("playMusic" = url, "volume" = min(volume / 100, 1), "fromTopic" = fromTopic))
 	data = url_encode(data)
 
 	ehjax.send(src.owner, "browseroutput", data)
@@ -319,7 +311,7 @@ var/global
 	ehjax.send(src.owner, "browseroutput", data)
 
 /datum/chatOutput/proc/adjustVolumeRaw(volume)
-	var/data = json_encode(list("adjustVolume" = volume))
+	var/data = json_encode(list("adjustVolume" = clamp(volume, 0, 1)))
 	data = url_encode(data)
 
 	ehjax.send(src.owner, "browseroutput", data)
@@ -365,7 +357,7 @@ var/global
 	if (ispath(obj))
 		// avoid creating objects, just get the icon and state
 		var/atom/what = obj
-		icon_f = initial(what.icon)
+		icon_f = get_initial_icon(what)
 		icon_s = initial(what.icon_state)
 	else if (obj)
 		// we got an object so use its icon and state

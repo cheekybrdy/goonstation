@@ -1,6 +1,8 @@
 /datum/random_event/minor/third_shift_syndrome
 	name = "Third Shift Syndrome"
-	weight = 10
+	description = "Afflict several registered crew with third shift syndrome, which causes crew apparitions to appear"
+	weight = 5
+	var/const/tss_infect_percentage = 0.075
 
 	event_effect()
 		..()
@@ -11,15 +13,15 @@
 			if (isnpc(H)) continue
 			if (isvirtual(H)) continue
 			if (inafterlife(H)) continue
-			var/datum/db_record/record = data_core.general.find_record("name", H.real_name)
-			if (!record || record["pstat"] == "*Deceased*") continue
+			var/datum/db_record/personnel/general/record = global.data_core.get_general_record(H.real_name)
+			if (!record || record["p_stat"] == "*Deceased*") continue
 			if (istype(H.loc, /obj/cryotron)) continue
 			potential_victims += H
 
 		if (!length(potential_victims))
 			return
 
-		var/target_count = max(1, ceil(length(potential_victims) * 0.1))
+		var/target_count = max(1, ceil(length(potential_victims) * tss_infect_percentage))
 		for (var/i in 1 to target_count)
 			var/mob/living/carbon/human/patient = pick(potential_victims)
 			potential_victims -= patient

@@ -393,14 +393,14 @@ ABSTRACT_TYPE(/datum/cloner_defect/organ_damage)
 		var/obj/item/parts/l_leg = src.owner.limbs.l_leg
 		var/obj/item/parts/r_leg = src.owner.limbs.r_leg
 		// this sucks
-		l_leg.sever()
+		l_leg.sever(null, FALSE)
 		l_leg.set_loc(src.owner)
 		var/obj/item/parts/human_parts/arm/left/item/l_item_arm = new(src.owner, l_leg)
 		l_leg.cant_drop = TRUE
 		src.owner.limbs.l_arm = l_item_arm
 		l_item_arm.holder = src.owner
 
-		r_leg.sever()
+		r_leg.sever(null, FALSE)
 		r_leg.set_loc(src.owner)
 		var/obj/item/parts/human_parts/arm/right/item/r_item_arm = new(src.owner, r_leg)
 		r_leg.cant_drop = TRUE
@@ -502,11 +502,7 @@ ABSTRACT_TYPE(/datum/cloner_defect/organ_damage)
 	if (!ishuman(H) || !H.cloner_defects)
 		return
 
-	var/datum/db_record/genrec = get_general_record(H)
-	if (!istype(genrec))
-		return
-
-	var/datum/db_record/medrec = data_core.medical.find_record("id", genrec["id"])
+	var/datum/db_record/personnel/medical/medrec = global.data_core.get_medical_record(H.real_name)
 	if (!istype(medrec))
 		return
 

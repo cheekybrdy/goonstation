@@ -336,6 +336,10 @@
 				controller.mind.current = controller
 				ticker.minds += controller.mind
 		src.flock.system_say_source.say("Connection to drone [src.real_name] lost.", atom_listeners_override = list(controller))
+		var/datum/abilityHolder/composite/composite = src.abilityHolder
+		composite.removeHolder(/datum/abilityHolder/flockmind)
+		var/datum/abilityHolder/flockmind/AH = controller.abilityHolder
+		AH.updateText()
 		controller = null
 	src.is_npc = TRUE // To ensure right message formatting.
 	src.say("Error: Out of signal range. Disconnecting.")
@@ -759,10 +763,12 @@
 	if (!isdead(src) && src.flock)
 		if (!src.flock.isEnemy(M))
 			if (src.flock.isIgnored(M))
-				src.say("[pick_string("flockmind.txt", "flockdrone_betrayal")] [M]")
+				if (!ON_COOLDOWN(src, "flockdrone_betrayal", 1 SECOND))
+					src.say("[pick_string("flockmind.txt", "flockdrone_betrayal")] [M]")
 			else
 				emote("scream")
-				src.say("[pick_string("flockmind.txt", "flockdrone_enemy")] [M]")
+				if (!ON_COOLDOWN(src, "flockdrone_enemy", 1 SECOND))
+					src.say("[pick_string("flockmind.txt", "flockdrone_enemy")] [M]")
 		src.flock.updateEnemy(M)
 	. = ..()
 
