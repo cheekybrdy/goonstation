@@ -210,5 +210,7 @@
 
 // ---- Golf Signals
 
-///For when the golf ability "strikes" the ball
+/// For when the golf ability "strikes" the ball
 #define COMSIG_GOLF_STRIKE "golf_strike"
+/// For when a goal is achieved
+#define COMSIG_GOLF_GOAL "golf_goal"

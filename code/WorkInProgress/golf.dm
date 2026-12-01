@@ -177,8 +177,13 @@
 		AddComponent(/datum/storage/golfball)
 		..()
 
-	disposing()
-		qdel(src.storage)
+	die()
+		if(istype(src.proj_data, /datum/projectile/special/golfball))
+			var/datum/projectile/special/golfball/GBD = src.proj_data
+			if(src.storage)
+				if(!src.storage.stored_items)
+					src.storage.add_contents(GBD.origin_item)
+					src.storage.transfer_stored_item(GBD.origin_item, get_turf(src))
 		..()
 
 
@@ -246,7 +251,6 @@
 						if(Q.storage)
 							Q.storage.add_contents(src.origin_item)
 						Q.travelled = O.travelled
-						Q.storage.add_contents(src.origin_item)
 					hit_twitch(hit)
 			else
 				if(hit.pixel_x >= 10 || hit.pixel_x <= -10 || hit.pixel_y >= 10 || hit.pixel_y <= -10)
@@ -283,7 +287,6 @@
 				if(Q.storage)
 					Q.storage.add_contents(ball)
 				Q.travelled = projectile.travelled
-				Q.storage.add_contents(ball)
 			else
 				ball.set_loc(get_turf(A))
 
@@ -294,21 +297,28 @@
 		else
 			ball.set_loc(get_turf(A))
 
-	on_max_range_die(var/obj/projectile/O)
+	on_end(var/obj/projectile/O)
 		var/obj/item/ball = null
 		var/turf/T = get_turf(O)
 		if(istype(O, /obj/projectile))
 			if(istype(O.proj_data, /datum/projectile/special/golfball))
 				var/datum/projectile/special/golfball/GBD = O.proj_data
 				ball = GBD.origin_item
-			if(O.storage) // Disposings got this
-				qdel()
 		if(!ball)
 			ball = new origin_item(T)
 			ball.color = origin_item.color
+
+		if(O.storage)
+			if(!O.storage.stored_items)
+				O.storage.add_contents(ball)
+				qdel()
 		else
 			if(!QDELETED(ball))
 				ball.set_loc(T)
+
+		if(O.storage) // Readd the damned ball if we're about to delete ourselves (so we get dropped)
+			if(O.storage.stored_items)
+				O.storage.transfer_stored_item(O.contents, get_turf(src))
 
 		ball.pixel_x = O.pixel_x
 		ball.pixel_y = O.pixel_y
@@ -336,8 +346,10 @@
 /datum/component/golfable/proc/pass_on_attackby(atom/movable/parent, obj/item/item, mob/user, params)
 	if(istype(item, /obj/item/golf_club))
 		return //We haven't hit been hit yet...
-	else
+	else if (src.ball)
 		src.ball.Attackby(item, user, params)
+	else
+		return
 
 /datum/component/golfable/UnregisterFromParent()
 	var/atom/movable/parent = src.parent
@@ -366,6 +378,7 @@
 		APPLY_ATOM_PROPERTY(src, PROP_OBJ_GOLFABLE, src)
 		AddComponent(/datum/component/golfable)
 		AddComponent(/datum/component/mechanics_holder)
+
 
 	pick_up_by(mob/M)
 		if(ishuman(M))
@@ -428,10 +441,14 @@
 						hit_twitch(src)
 						if(istype(ball, /obj/item/golf_ball))
 							var/obj/item/golf_ball/GB = ball
+							if(!GB.owner)
+								visible_message("Owner not detected on ball!")
+								playsound(src.loc, 'sound/machines/bloop_sad.ogg', 50, 1, 0.3)
+								return
 							if(GB.current_course == src.course_id && GB.current_hole == src.hole_num)
-								SEND_SIGNAL(src, COMSIG_MECHCOMP_TRANSMIT_SIGNAL, "scored_with=[GB.strike_amount]&hole_num=[GB.current_hole]&course_id=[GB.current_course]&golfer=[data_core.general.forensic_search_subjects(GB.owner)]")
+								SEND_SIGNAL(src, COMSIG_MECHCOMP_TRANSMIT_SIGNAL, "scored_with=[GB.strike_amount]&hole_num=[GB.current_hole]&course_id=[GB.current_course]&golfer=[data_core.forensic_search(GB.owner)]")
 							else
-								visible_message("The infamous incorrect hole alert goes off.")
+								visible_message("The infamous incorrect goal alert goes off.")
 								playsound(src.loc, 'sound/machines/bloop_sad.ogg', 50, 1, 0.3)
 
 							GB.strike_amount = null
@@ -499,7 +516,7 @@
 
 					golf_projectile.max_range = lerp(return_range, rand()*return_range, 0.3)
 					var/target = pick(nearby_turfs)
-					var/obj/projectile/Q = shoot_projectile_ST_pixel_spread(src, golf_projectile, target, (rand()-0.5)*32, (rand()-0.5)*32)
+					var/obj/projectile/golfball/Q = shoot_projectile_ST_pixel_spread(src, golf_projectile, target, (rand()-0.5)*32, (rand()-0.5)*32)
 					if (Q)
 						Q.targets = list(target)
 						Q.mob_shooter = null
@@ -556,8 +573,6 @@
 			if (deployed)
 				src.undeploy()
 			else
-				if (src in M.contents)
-					src.force_drop()
 				src.deploy()
 		if(I.GetComponent(/datum/component/golfable))
 			if(istype(I, /obj/item/golf_ball))
@@ -578,7 +593,7 @@
 				visible_message("[M] lines up to swing at nothing! What a dummy.")
 			else
 				for(var/obj/item/O in contents)
-					src.storage.transfer_stored_item(O, src.loc)
+					src.storage.transfer_stored_item_extra(O, get_turf(src))
 					I.afterattack(O, M)
 					src.icon_state = "golf_tee"
 		..()
