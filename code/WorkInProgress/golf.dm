@@ -80,8 +80,8 @@
 	execute_ability(atom/target, params)
 		var/obj/item/golf_club/C = the_item
 		if(istype(target, /obj/item/golf_ball)) // unique cause only official balls track course performance
-			var/obj/item/golf_ball/GB = C.ball
-			GB.strike_amount++
+			var/obj/item/golf_ball/golfball = C.ball
+			golfball.strike_amount++
 		if(GET_DIST(C,C.ball) > 0 || GET_DIST(C,the_mob) > 0 )
 			return
 
@@ -98,6 +98,8 @@
 		if(istype(GB) && GB.GetComponent(/datum/component/golfable))
 			var/datum/component/golfable/GC = GB.GetExactComponent(/datum/component/golfable)
 			var/datum/projectile/special/golfball/GBD = GC.ball_projectile
+			GC.ball = GB
+			GBD.component = GC
 			ballshot = GBD
 		else
 			ballshot = new /datum/projectile/special/golfball
@@ -130,16 +132,14 @@
 			P.targets = list(target)
 			P.mob_shooter = the_mob
 			P.shooter = the_mob
-			P.icon = C.ball.icon
+			P.icon = GB.icon
 			P.icon_state = C.ball.icon_state
 			if(P.storage)
-				P.storage.add_contents(C.ball)
-			P.color = C.ball.color
-			C.ball.set_loc(P)
-			if(!P.proj_data)
-				P.proj_data = C.ball
+				P.storage.add_contents(GB)
+			P.color = GB.color
+			GB.set_loc(P)
 			if(istype(P.proj_data, /datum/projectile/special/golfball))
-				ballshot.origin_item = C.ball
+				ballshot.origin_item = GB
 			P.proj_data.RegisterSignal(P, COMSIG_MOVABLE_MOVED, /datum/projectile/special/golfball/proc/check_newloc)
 		C.ball = null
 
@@ -175,6 +175,7 @@
 
 	New()
 		AddComponent(/datum/storage/golfball)
+		src.storage.slots = 1
 		..()
 
 	die()
@@ -206,6 +207,7 @@
 	var/hit_sound = 'sound/effects/mag_magmisimpact_bounce.ogg'
 	var/last_sound_time = 0
 	var/obj/item/origin_item = null
+	var/datum/component/golfable/component = null // The golf component from the item that shot us
 
 	proc/check_newloc(obj/projectile/O, atom/NewLoc)
 		var/obj/item/storage/golf_goal = locate() in NewLoc
@@ -221,6 +223,10 @@
 
 	on_launch(obj/projectile/O)
 		O.create_storage(/datum/storage/golfball)
+		if(component.ball)
+			if(!origin_item && component.ball)
+				O.storage.add_contents(component.ball)
+				src.origin_item = component.ball
 		if(origin_item)
 			O.storage.add_contents(origin_item)
 		..()
@@ -249,7 +255,7 @@
 							var/datum/projectile/special/golfball/GBD = Q.proj_data
 							GBD.origin_item = src.origin_item
 						if(Q.storage)
-							Q.storage.add_contents(src.origin_item)
+							Q.storage.transfer_stored_item(origin_item, Q.storage)
 						Q.travelled = O.travelled
 					hit_twitch(hit)
 			else
@@ -285,7 +291,7 @@
 					var/datum/projectile/special/golfball/GBD = Q.proj_data
 					GBD.origin_item = ball
 				if(Q.storage)
-					Q.storage.add_contents(ball)
+					Q.storage.transfer_stored_item(origin_item, Q.storage)
 				Q.travelled = projectile.travelled
 			else
 				ball.set_loc(get_turf(A))
@@ -317,6 +323,8 @@
 				ball.set_loc(T)
 
 		if(O.storage) // Readd the damned ball if we're about to delete ourselves (so we get dropped)
+			if(!O.storage.stored_items)
+				O.storage.add_contents(ball)
 			if(O.storage.stored_items)
 				O.storage.transfer_stored_item(O.contents, get_turf(src))
 
@@ -416,11 +424,11 @@
 	attackby(var/obj/item/I, var/mob/M)
 		if (iswrenchingtool(I))
 			if (deployed)
-				src.undeploy()
+				src.undeploy(M)
 			else
 				if (src in M.contents)
 					src.force_drop()
-				src.deploy()
+				src.deploy(M)
 		..()
 
 	bullet_act(var/obj/projectile/P)
@@ -457,13 +465,15 @@
 					GBD.origin_item.set_loc(src.loc)
 					hit_twitch(src)
 
-	proc/undeploy()
+	proc/undeploy(var/mob/M)
 		src.icon_state = "golf_goal"
 		deployed = 0
 		anchored = 0
 		processing_items -= src
+		playsound(src.loc, 'sound/effects/chute_place_1.ogg', 50, 1, 0.3)
+		boutput(M, "You unsecure the [src].")
 
-	proc/deploy()
+	proc/deploy(var/mob/M)
 		processing_items |= src
 		src.icon_state = "golf_goal-d"
 		pixel_x = 0
@@ -473,6 +483,7 @@
 		process()
 		usr.next_click = world.time + 1
 		playsound(src.loc, 'sound/effects/chute_place_1.ogg', 50, 1, 0.3)
+		boutput(M, "You secure the [src].")
 
 	proc/set_hole_num(obj/item/W, mob/user)
 		var/newholenum = tgui_input_number(user, "Please enter hole number:", "Hole Number", 0, 18, 0)
@@ -492,40 +503,6 @@
 		New(turf/newLoc)
 			..()
 			color = pick(null,"#f44","#942", "#4f4","#296", "#44f","#429")
-
-	automatic_return
-		var/return_range = 5
-
-		bullet_act(var/obj/projectile/P)
-			..()
-			var/obj/item/ball = locate() in src.storage.get_contents()
-			if(ball && ball.GetComponent(/datum/component/golfable))
-				var/datum/projectile/special/golfball/golf_projectile = null
-				var/datum/component/golfable/GC = ball.GetExactComponent(/datum/component/golfable)
-				golf_projectile = GC.ball_projectile //For projectile calls
-				var/list/nearby_turfs = list()
-				for (var/turf/T in view(2, src))
-					nearby_turfs += T
-
-				SPAWN(rand(2 SECONDS, 5 SECONDS))
-					animate_spin(src,looping=3)
-					sleep(0.2 SECOND)
-
-					src.storage.transfer_stored_item(ball, get_turf(src))
-					ball.layer = src.layer
-
-					golf_projectile.max_range = lerp(return_range, rand()*return_range, 0.3)
-					var/target = pick(nearby_turfs)
-					var/obj/projectile/golfball/Q = shoot_projectile_ST_pixel_spread(src, golf_projectile, target, (rand()-0.5)*32, (rand()-0.5)*32)
-					if (Q)
-						Q.targets = list(target)
-						Q.mob_shooter = null
-						Q.shooter = src
-						Q.color = ball.color
-						ball.set_loc(Q)
-						if(istype(Q.proj_data,/datum/projectile/special/golfball))
-							var/datum/projectile/special/golfball/GB = Q.proj_data
-							GB.origin_item = ball
 
 /obj/item/storage/golf_tee
 	name = "Golf Tee"
@@ -571,9 +548,11 @@
 	attackby(var/obj/item/I, var/mob/M)
 		if (iswrenchingtool(I))
 			if (deployed)
-				src.undeploy()
+				src.undeploy(M)
+				return
 			else
-				src.deploy()
+				src.deploy(M)
+				return
 		if(I.GetComponent(/datum/component/golfable))
 			if(istype(I, /obj/item/golf_ball))
 				var/obj/item/golf_ball/GB = I
@@ -599,12 +578,14 @@
 		..()
 
 
-	proc/undeploy()
+	proc/undeploy(var/mob/M)
 		deployed = 0
 		anchored = 0
 		processing_items -= src
+		playsound(src.loc, 'sound/effects/chute_place_1.ogg', 50, 1, 0.3)
+		boutput(M, "You unsecure the [src].")
 
-	proc/deploy()
+	proc/deploy(var/mob/M)
 		processing_items |= src
 		pixel_x = 0
 		pixel_y = 0
@@ -613,6 +594,7 @@
 		process()
 		usr.next_click = world.time + 1
 		playsound(src.loc, 'sound/effects/chute_place_1.ogg', 50, 1, 0.3)
+		boutput(M, "You secure the [src].")
 
 /obj/item/storage/toilet
 	bullet_act(var/obj/projectile/P)
