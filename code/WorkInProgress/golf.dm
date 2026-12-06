@@ -79,6 +79,8 @@
 
 	execute_ability(atom/target, params)
 		var/obj/item/golf_club/C = the_item
+		var/datum/component/golfable/GC = null
+		var/datum/projectile/special/golfball/GBD = null
 		if(istype(target, /obj/item/golf_ball)) // unique cause only official balls track course performance
 			var/obj/item/golf_ball/golfball = C.ball
 			golfball.strike_amount++
@@ -96,8 +98,8 @@
 
 		var/datum/projectile/special/golfball/ballshot
 		if(istype(GB) && GB.GetComponent(/datum/component/golfable))
-			var/datum/component/golfable/GC = GB.GetExactComponent(/datum/component/golfable)
-			var/datum/projectile/special/golfball/GBD = GC.ball_projectile
+			GC = GB.GetExactComponent(/datum/component/golfable)
+			GBD = GC.ball_projectile
 			GC.ball = GB
 			GBD.component = GC
 			ballshot = GBD
@@ -127,13 +129,16 @@
 
 		ballshot.max_range = swing_strength + ( ((rand()-0.5) * 3) * golfyness )
 
-		var/obj/projectile/golfball/P = shoot_projectile_ST_pixel_spread(the_mob, ballshot, target, pox+mod_x, poy+mod_y)
+		var/obj/projectile/P = shoot_projectile_ST_pixel_spread(the_mob, ballshot, target, pox+mod_x, poy+mod_y)
 		if (P)
 			P.targets = list(target)
 			P.mob_shooter = the_mob
 			P.shooter = the_mob
 			P.icon = GB.icon
 			P.icon_state = C.ball.icon_state
+			P.proj_data = GBD
+			GBD.master = P
+			GBD.origin_item = GB
 			if(P.storage)
 				P.storage.add_contents(GB)
 			P.color = GB.color
@@ -141,7 +146,6 @@
 			if(istype(P.proj_data, /datum/projectile/special/golfball))
 				ballshot.origin_item = GB
 			P.proj_data.RegisterSignal(P, COMSIG_MOVABLE_MOVED, /datum/projectile/special/golfball/proc/check_newloc)
-		C.ball = null
 
 	proc/get_swing_strength_mod(mob/user, obj/item/golf_club/C)
 		. = 1
@@ -171,23 +175,6 @@
 			if(prob(10))
 				. *= 1.5
 
-/obj/projectile/golfball // Stubby, cause most things use the base /obj/projectile, don't want to fuck the standard too much
-
-	New()
-		AddComponent(/datum/storage/golfball)
-		src.storage.slots = 1
-		..()
-
-	die()
-		if(istype(src.proj_data, /datum/projectile/special/golfball))
-			var/datum/projectile/special/golfball/GBD = src.proj_data
-			if(src.storage)
-				if(!src.storage.stored_items)
-					src.storage.add_contents(GBD.origin_item)
-					src.storage.transfer_stored_item(GBD.origin_item, get_turf(src))
-		..()
-
-
 /datum/projectile/special/golfball
 	name = "golf ball"
 	sname = "golf ball"
@@ -209,6 +196,12 @@
 	var/obj/item/origin_item = null
 	var/datum/component/golfable/component = null // The golf component from the item that shot us
 
+	New()
+		if(master)
+			master.AddComponent(/datum/storage/golfball)
+			master.storage.slots = 1
+		..()
+
 	proc/check_newloc(obj/projectile/O, atom/NewLoc)
 		var/obj/item/storage/golf_goal = locate() in NewLoc
 		if(golf_goal)
@@ -223,16 +216,20 @@
 
 	on_launch(obj/projectile/O)
 		O.create_storage(/datum/storage/golfball)
-		if(component.ball)
-			if(!origin_item && component.ball)
-				O.storage.add_contents(component.ball)
-				src.origin_item = component.ball
+		O.storage.slots = 1
 		if(origin_item)
 			O.storage.add_contents(origin_item)
+		else if(component.ball)
+			O.storage.add_contents(component.ball)
+			src.origin_item = component.ball
+		else
+			logTheThing(LOG_DEBUG, null, "[src] has no original item to reference to!")
 		..()
 
 	on_pre_hit(var/atom/hit, var/angle, var/obj/projectile/O)
 		if(ismob(hit) || iscritter(hit))
+			var/mob/M = hit
+			M.get_brute_damage(rand(1,5))
 			O.visible_message("[O] bounces off of [hit].  Oops...")
 
 		if(!hit.density)
@@ -245,17 +242,15 @@
 					. = TRUE
 				else
 					O.visible_message("[O] bounces off of [hit].")
-					var/obj/projectile/golfball/Q = shoot_reflected_bounce(O, hit, src.max_bounce_count, PROJ_RAPID_HEADON_BOUNCE)
+					var/obj/projectile/Q = shoot_reflected_bounce(O, hit, src.max_bounce_count, PROJ_RAPID_HEADON_BOUNCE)
 					if(Q)
 						src.origin_item.set_loc(Q)
 						Q.icon = O.icon
 						Q.icon_state = O.icon_state
 						Q.color = O.color
-						if(istype(Q.proj_data, /datum/projectile/special/golfball))
-							var/datum/projectile/special/golfball/GBD = Q.proj_data
-							GBD.origin_item = src.origin_item
+						Q.proj_data = O.proj_data
 						if(Q.storage)
-							Q.storage.transfer_stored_item(origin_item, Q.storage)
+							Q.storage.add_contents(origin_item)
 						Q.travelled = O.travelled
 					hit_twitch(hit)
 			else
@@ -281,7 +276,7 @@
 			if(!A.density)
 				return
 
-			var/obj/projectile/golfball/Q = shoot_reflected_bounce(projectile, A, src.max_bounce_count, PROJ_RAPID_HEADON_BOUNCE)
+			var/obj/projectile/Q = shoot_reflected_bounce(projectile, A, src.max_bounce_count, PROJ_RAPID_HEADON_BOUNCE)
 			if(Q)
 				ball.set_loc(Q)
 				Q.icon = projectile.icon
@@ -291,7 +286,7 @@
 					var/datum/projectile/special/golfball/GBD = Q.proj_data
 					GBD.origin_item = ball
 				if(Q.storage)
-					Q.storage.transfer_stored_item(origin_item, Q.storage)
+					Q.storage.add_contents(origin_item)
 				Q.travelled = projectile.travelled
 			else
 				ball.set_loc(get_turf(A))
@@ -304,33 +299,40 @@
 			ball.set_loc(get_turf(A))
 
 	on_end(var/obj/projectile/O)
-		var/obj/item/ball = null
+		var/obj/item/ball = origin_item
 		var/turf/T = get_turf(O)
 		if(istype(O, /obj/projectile))
 			if(istype(O.proj_data, /datum/projectile/special/golfball))
 				var/datum/projectile/special/golfball/GBD = O.proj_data
 				ball = GBD.origin_item
-		if(!ball)
-			ball = new origin_item(T)
-			ball.color = origin_item.color
 
-		if(O.storage)
-			if(!O.storage.stored_items)
-				O.storage.add_contents(ball)
-				qdel()
-		else
-			if(!QDELETED(ball))
-				ball.set_loc(T)
+		if(!ball)
+			if(component.ball)
+				ball = component.ball
+			else
+				ball = new origin_item(T)
+				ball.color = origin_item.color
 
 		if(O.storage) // Readd the damned ball if we're about to delete ourselves (so we get dropped)
 			if(!O.storage.stored_items)
 				O.storage.add_contents(ball)
-			if(O.storage.stored_items)
-				O.storage.transfer_stored_item(O.contents, get_turf(src))
+			else
+				O.storage.transfer_stored_item(origin_item, get_turf(O))
+
+		else
+			if(!QDELETED(ball))
+				ball.set_loc(T)
 
 		ball.pixel_x = O.pixel_x
 		ball.pixel_y = O.pixel_y
 		return
+
+	disposing()
+		if(master.storage)
+			if(!master.storage.stored_items)
+				master.storage.add_contents(origin_item)
+				master.storage.transfer_stored_item(origin_item, get_turf(master))
+		..()
 
 /datum/storage/golfball // What stores the actual golf ball item in the projectile (obj)
 	slots = 1
