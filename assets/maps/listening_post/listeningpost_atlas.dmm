@@ -882,6 +882,9 @@
 /obj/cable/black{
 	icon_state = "0-2"
 	},
+/obj/decal/poster/flag/syndicate{
+	pixel_y = 32
+	},
 /turf/simulated/floor/circuit/red,
 /area/listeningpost/tech_room)
 "Lt" = (
@@ -1095,8 +1098,7 @@
 	},
 /area/listeningpost/tech_room)
 "UV" = (
-/obj/item/turret_deployer/syndicate,
-/obj/table/syndicate/auto,
+/obj/random_item_spawner/listening_post_barracks_loot,
 /turf/simulated/floor/black,
 /area/listeningpost/barracks)
 "Ve" = (

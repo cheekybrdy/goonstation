@@ -407,8 +407,7 @@
 	},
 /area/listeningpost/general)
 "sv" = (
-/obj/table/wood/auto,
-/obj/item/turret_deployer/syndicate,
+/obj/random_item_spawner/listening_post_barracks_loot,
 /turf/simulated/floor/carpet/grime,
 /area/listeningpost/barracks)
 "sV" = (
@@ -619,6 +618,9 @@
 /obj/table/wood/auto,
 /obj/machinery/codereader/syndicate{
 	pixel_y = 5
+	},
+/obj/decal/poster/flag/syndicate{
+	pixel_y = 32
 	},
 /turf/simulated/floor/grey/side,
 /area/listeningpost/general)

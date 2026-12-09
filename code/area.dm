@@ -752,6 +752,9 @@ ABSTRACT_TYPE(/area/shuttle)
 	#ifdef UNDERWATER_MAP
 	ambient_light_source = AMBIENT_LIGHT_SRC_OCEAN
 	#endif
+	#ifdef MAP_OVERRIDE_DONUT3
+	filler_turf = "/turf/simulated/floor/plating/jen"
+	#endif
 
 /area/shuttle/escape/centcom
 	name = "Emergency Shuttle Centcom"
@@ -1360,7 +1363,7 @@ ABSTRACT_TYPE(/area/adventure)
 	icon_state = "yellow"
 
 /area/spacehabitat/owlery
-	name = "Owlery"
+	name = "Habitat Owlery"
 	icon_state = "yellow"
 	sound_environment = 15
 
@@ -1877,11 +1880,16 @@ ABSTRACT_TYPE(/area/sim/gunsim)
 		return global.station_areas
 	// We need to update
 	. = list()
-	for_by_tcl(poss_area, /area/station)
-		for(var/turf/T in poss_area)
-			if(!isfloor(T) || is_blocked_turf(T) || T.z != Z_LEVEL_STATION)
-				continue
-			.[poss_area.name] = poss_area
+	// Walking the station z once is several times cheaper than reading every station area's contents
+	var/list/area/checked_areas = list()
+	for(var/turf/T as anything in block(locate(1, 1, Z_LEVEL_STATION), locate(world.maxx, world.maxy, Z_LEVEL_STATION)))
+		var/area/station/A = T.loc
+		if(!istype(A) || checked_areas[A]) // one accessible turf per area is all we need
+			continue
+		if(!isfloor(T) || is_blocked_turf(T))
+			continue
+		checked_areas[A] = TRUE
+		.[A.name] = A
 	global.area_list_is_up_to_date = TRUE
 	global.station_areas = .
 
@@ -2899,6 +2907,10 @@ ABSTRACT_TYPE(/area/station/engine)
 	name = "Engineering Power Room"
 	icon_state = "engine_power"
 	sound_environment = 5
+
+/area/station/engine/engineering/aquarium
+	name = "Chief Engineer's Aquarium"
+	icon_state = "yellow"
 
 TYPEINFO(/area/station/engine/power/transmission)
 	valid_bounty_area = FALSE
@@ -3946,6 +3958,56 @@ TYPEINFO(/area/syndicate_station/hideout)
 /area/syndicate_station/hideout
 	name = "Mysterious Hideout"
 	icon_state = "red"
+
+// Special setpiece areas, use the /obj/landmark/syndicate_facility_designator's facility_name var to rename these for your setpiece
+/area/syndicate_station/setpiece
+	name = "Syndicate Facility"
+
+	proc/set_setpiece_name(var/new_name)
+		if(!new_name || !length(new_name))
+			return
+		src.name = replacetext(initial(src.name), "Syndicate Facility", new_name)
+
+
+/area/syndicate_station/setpiece/medbay
+	name = "Syndicate Facility Medbay"
+	icon_state = "medbay"
+
+/area/syndicate_station/setpiece/armory
+	name = "Syndicate Facility Armory"
+	icon_state = "armory"
+
+/area/syndicate_station/setpiece/meeting_room
+	name = "Syndicate Facility Meeting Room"
+	icon_state = "purple"
+
+/area/syndicate_station/setpiece/barracks
+	name = "Syndicate Facility Barracks"
+	icon_state = "officer_quarters"
+
+/area/syndicate_station/setpiece/brig
+	name = "Syndicate Facility Brig"
+	icon_state = "brigcell"
+
+/area/syndicate_station/setpiece/warehouse
+	name = "Syndicate Facility Warehouse"
+	icon_state = "storage"
+
+/area/syndicate_station/setpiece/command
+	name = "Syndicate Facility Command"
+	icon_state = "head_quarters"
+
+/area/syndicate_station/setpiece/cafeteria
+	name = "Syndicate Facility Cafeteria"
+	icon_state = "cafeteria"
+
+/area/syndicate_station/setpiece/maintenance
+	name = "Syndicate Facility Maintenance"
+	icon_state = "maintcentral"
+
+/area/syndicate_station/setpiece/exterior
+	name = "Syndicate Facility Exterior"
+	icon_state = "green"
 
 // end syndie //
 

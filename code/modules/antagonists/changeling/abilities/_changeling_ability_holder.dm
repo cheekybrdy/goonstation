@@ -18,11 +18,13 @@
 	New(var/mob/living/M)
 		..()
 		if (M)
-			src.current_ident = new /datum/absorbedIdentity(M)
-			absorbed_dna = list(
-				"[M.name]" = src.current_ident,
-				"Lesser Form" = new /datum/absorbedIdentity/monkey()
-			)
+			src.set_up_identities(M)
+
+	/// Stores the identity of the given mob as our current one, and adds lesser form
+	proc/set_up_identities(mob/living/M)
+		src.current_ident = new /datum/absorbedIdentity(M)
+		src.absorbed_dna["[M.name]"] = src.current_ident
+		src.absorbed_dna["Lesser Form"] = new /datum/absorbedIdentity/monkey()
 
 	onAttach(mob/to_whom)
 		. = ..()
@@ -115,8 +117,7 @@
 		// "gracefully" transfer existing hivemind members without messing up lings who are backseating
 		if (istype(M, /mob/dead/target_observer/hivemind_observer))
 			var/mob/dead/target_observer/hivemind_observer/hivemind_observer = M
-			hivemind_observer.hivemind_owner = src
-			hivemind_observer.set_observe_target(src.owner)
+			hivemind_observer.set_owner(src)
 			var/datum/antagonist/subordinate/hivemind_member/antag_role = mind_to_be_transferred.get_antagonist(ROLE_CHANGELING_HIVEMIND_MEMBER)
 			//we skip this bit if they're the ling themselves, you shouldn't subordinate to yourself!
 			if (antag_role && hivemind_observer != src.master)
@@ -293,8 +294,11 @@
 // ----------------------------------------
 
 /datum/targetable/changeling
-	icon = 'icons/mob/spell_buttons.dmi'
-	icon_state = "template" // No longer ToDo thanks to Sundance420.
+	icon = 'icons/ui/ability_icons/changeling.dmi'
+	icon_state = "horror"
+	border_icon = 'icons/ui/ability_icons/changeling.dmi'
+	border_icon_state = "changeling-border"
+	hovered_border_icon_state = "changeling-border-animated"
 	cooldown = 0
 	last_cast = 0
 	var/abomination_only = 0

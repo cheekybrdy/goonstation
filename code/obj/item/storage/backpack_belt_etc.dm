@@ -140,8 +140,8 @@
 	spawn_contents = list(/obj/item/storage/box/starter)
 	satchel_variant = /obj/item/storage/backpack/satchel/NT
 
-	ERT
-		spawn_contents = list(/obj/item/storage/box/starternt)
+/obj/item/storage/backpack/NT/ERT
+	spawn_contents = list(/obj/item/storage/box/starternt)
 
 /obj/item/storage/backpack/syndie
 	name = "\improper Syndicate backpack"
@@ -505,8 +505,8 @@
 	item_state = "NTsatchel"
 	spawn_contents = list(/obj/item/storage/box/starter)
 
-	ERT
-		spawn_contents = list(/obj/item/storage/box/starternt)
+/obj/item/storage/backpack/satchel/NT/ERT
+	spawn_contents = list(/obj/item/storage/box/starternt)
 
 /obj/item/storage/backpack/satchel/captain
 	name = "Captain's Satchel"
@@ -857,20 +857,24 @@
 
 /obj/item/storage/belt/utility/nt_engineer
 	name = "specialist engineering belt"
-	desc = "A high capacity engineering belt."
+	desc = "A high capacity engineering belt, with both a holster for an RCD and a clip for holding fire extinguishers."
+	icon_state = "utilitybelt_nt"
+	item_state = "utility_nt"
 	can_hold = list(
 		/obj/item/rcd,
 		/obj/item/rcd_ammo,
 		/obj/item/deconstructor,
 		/obj/item/tool/omnitool/dualconstruction_device,
-		/obj/item/sheet,
-		/obj/item/tile
+		/obj/item/extinguisher
 	)
 	spawn_contents = list(
-		/obj/item/rcd/construction,
+		/obj/item/rcd/construction/NT,
 		/obj/item/rcd_ammo/medium,
-		/obj/item/tool/omnitool,
-		/obj/item/device/analyzer/atmospheric/upgraded
+		/obj/item/tool/omnitool/NT,
+		/obj/item/weldingtool/high_cap/blue,
+		/obj/item/tool/omnitool/dualconstruction_device/NT,
+		/obj/item/device/analyzer/atmospheric/upgraded,
+		/obj/item/extinguisher/large
 	)
 
 /obj/item/storage/belt/utility/prepared/ceshielded
@@ -922,6 +926,19 @@
 	/obj/item/device/multitool,
 	/obj/item/deconstructor)
 
+/obj/item/storage/belt/utility/atmos
+	name = "atmospheric technican's belt"
+	desc = "A modified utility belt with a holsters for an HPD & a fire extinguisher"
+	can_hold = list(/obj/item/places_pipes, /obj/item/extinguisher)
+
+	spawn_contents = list(/obj/item/crowbar/yellow,
+	/obj/item/weldingtool/yellow,
+	/obj/item/wrench/yellow,
+	/obj/item/device/multitool,
+	/obj/item/places_pipes,
+	/obj/item/device/analyzer/atmospheric/upgraded,
+	/obj/item/extinguisher)
+
 /obj/item/storage/belt/utility/virtual
 	name = "virtual utility belt"
 	desc = "Are these tools DLC?"
@@ -962,6 +979,15 @@
 	/obj/item/reagent_containers/hypospray,
 	/obj/item/device/analyzer/healthanalyzer/upgraded,
 	/obj/item/robodefibrillator)
+
+/obj/item/storage/belt/medical/prepared/NT
+	spawn_contents = list(/obj/item/robodefibrillator,
+	/obj/item/device/analyzer/healthanalyzer/upgraded,
+	/obj/item/reagent_containers/mender/both/high_capacity,
+	/obj/item/reagent_containers/mender_refill_cartridge/both/high_capacity,
+	/obj/item/storage/pill_bottle/mutadone,
+	/obj/item/reagent_containers/hypospray,
+	/obj/item/shrapnel_extractor)
 
 /obj/item/storage/belt/roboticist
 	icon_state = "utilrobotics"

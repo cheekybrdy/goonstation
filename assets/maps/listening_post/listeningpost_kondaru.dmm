@@ -509,8 +509,7 @@
 /turf/simulated/floor/airless/engine,
 /area/listeningpost/landing_bay)
 "Dp" = (
-/obj/table/wood/auto,
-/obj/item/turret_deployer/syndicate,
+/obj/random_item_spawner/listening_post_barracks_loot,
 /turf/simulated/floor/carpet/grime,
 /area/listeningpost/barracks)
 "DE" = (
@@ -585,6 +584,9 @@
 	color_r = 0.35;
 	invisibility = 101;
 	name = "glow - WHITE"
+	},
+/obj/decal/poster/flag/syndicate{
+	pixel_y = 32
 	},
 /turf/simulated/floor/grey/side{
 	dir = 8

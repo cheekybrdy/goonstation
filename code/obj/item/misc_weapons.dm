@@ -1134,6 +1134,7 @@ TYPEINFO(/obj/item/bat)
 	inhand_image_icon = 'icons/mob/inhand/hand_weapons.dmi'
 	icon_state = "baseballbat"
 	item_state = "baseballbat"
+	default_material = "wood"
 	hitsound = 'sound/impact_sounds/bat_wood.ogg'
 	hit_type = DAMAGE_BLUNT
 	force = 12
@@ -1917,14 +1918,16 @@ obj/item/whetstone
 
 /obj/item/heavy_power_sword/attack(mob/target, mob/user, def_zone, is_special = FALSE, params = null)
 
-	var/turf/t = get_turf(user) // no farming in the safety of the Cairngorm
-	if (t.loc:sanctuary || istype(t.loc, /area/syndicate_station))
+	var/turf/t = get_turf(user)
+	if (t.loc:sanctuary)
 		return
 
 	if(src.mode == SWIPE_MODE) // only knock back on the sweep attack
 		var/turf/throw_target = get_edge_target_turf(target, get_dir(user,target))
 		target.throw_at(throw_target, 2, 2)
 	..()
+	if(istypes(get_area(user), list(/area/syndicate_station, /area/listeningpost)) && (istrainedsyndie(target) || !target.client))
+		return //No farming in safety, but still stack if an NT scumbag finds their way in.
 	if(ishuman(target) && isalive(target) && src.force < src.maximum_force) //build charge on living humans only, up to the cap
 		src.force = min(src.maximum_force, src.force + 5)
 		switch(src.stage)
@@ -2012,6 +2015,22 @@ obj/item/whetstone
 		BLOCK_SETUP(BLOCK_ROD)
 		src.setItemSpecial(/datum/item_special/heavy_swing)
 
+//A slow but powerful hammer introduced in manta
+/obj/item/sledgehammer
+	name = "sledgehammer"
+	desc = "A heavy hammer that takes great deal of strenght to wield."
+	icon_state = "sledgehammer"
+	item_state = "sledgehammer"
+	icon = 'icons/obj/items/weapons.dmi'
+	inhand_image_icon = 'icons/mob/inhand/hand_weapons.dmi'
+	hitsound = 'sound/impact_sounds/Flesh_Break_1.ogg'
+	two_handed = TRUE
+	click_delay = 30
+	force = 50
+
+	New()
+		..()
+		BLOCK_SETUP(BLOCK_ROD)
 
 //Machete for The Slasher
 /obj/item/slasher_machete

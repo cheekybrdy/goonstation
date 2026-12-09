@@ -10685,13 +10685,6 @@
 /obj/mapping_helper/access/medical,
 /turf/simulated/floor/blue,
 /area/station/medical/medbay/cloner)
-"cUC" = (
-/obj/machinery/door/airlock/pyro/glass/windoor,
-/obj/table/reinforced/auto,
-/obj/disposalpipe/segment,
-/obj/mapping_helper/access/security,
-/turf/simulated/floor/black,
-/area/station/security/checkpoint/escape)
 "cUF" = (
 /obj/machinery/light/runway_light/delay3,
 /obj/lattice{
@@ -17574,19 +17567,6 @@
 /obj/landmark/pest,
 /turf/simulated/floor/plating,
 /area/station/maintenance/northeast)
-"hIK" = (
-/obj/fakeobject{
-	density = 1;
-	desc = "What was this thing even supposed to do?";
-	icon = 'icons/obj/machines/nuclear.dmi';
-	icon_state = "engineoff";
-	name = "Active Particle Phase Matrix"
-	},
-/obj/machinery/alarm/directional/west,
-/turf/simulated/floor/caution/white{
-	dir = 8
-	},
-/area/station/science/teleporter)
 "hIO" = (
 /obj/mapping_helper/wingrille_spawn/auto/reinforced/crystal,
 /obj/cable{
@@ -18159,6 +18139,10 @@
 /obj/item/clipboard,
 /obj/item/paper_bin,
 /obj/item/pen/fancy,
+/obj/item/stamp/md{
+	pixel_x = 8;
+	pixel_y = 5
+	},
 /turf/simulated/floor/carpet/blue/fancy/innercorner/omni,
 /area/station/medical/head)
 "icY" = (
@@ -18830,6 +18814,7 @@
 	pixel_x = -1;
 	pixel_y = 2
 	},
+/obj/item/clothing/glasses/healthgoggles/upgraded,
 /turf/simulated/floor/carpet/blue/fancy/innercorner/omni,
 /area/station/medical/head)
 "ixl" = (
@@ -19835,6 +19820,12 @@
 	dir = 1
 	},
 /area/station/security/main)
+"jkO" = (
+/obj/machinery/door/airlock/pyro/glass/windoor,
+/obj/table/reinforced/auto,
+/obj/mapping_helper/access/security,
+/turf/simulated/floor/black,
+/area/station/security/checkpoint/escape)
 "jkU" = (
 /obj/cable{
 	icon_state = "1-2"
@@ -21060,6 +21051,18 @@
 	},
 /turf/space,
 /area/space)
+"kfr" = (
+/obj/machinery/computer/tetris{
+	dir = 4
+	},
+/obj/blind_switch/directional/west{
+	pixel_y = 4
+	},
+/obj/machinery/light_switch/directional/west{
+	pixel_y = -4
+	},
+/turf/simulated/floor/carpet/arcade,
+/area/station/crew_quarters/arcade)
 "kfw" = (
 /obj/decal/tile_edge/line/blue{
 	dir = 4;
@@ -23174,6 +23177,13 @@
 	dir = 10
 	},
 /area/station/science/chemistry)
+"lCD" = (
+/obj/machinery/alarm/directional/west,
+/obj/spawner/disk_rack_lrt,
+/turf/simulated/floor/caution/white{
+	dir = 8
+	},
+/area/station/science/teleporter)
 "lDg" = (
 /obj/machinery/door/airlock/pyro/engineering/alt,
 /obj/mapping_helper/firedoor_spawn,
@@ -23368,6 +23378,10 @@
 "lIB" = (
 /obj/stool/bee_bed/heisenbee,
 /obj/critter/domestic_bee/heisenbee,
+/obj/item/reagent_containers/food/snacks/beefood{
+	pixel_x = 9;
+	pixel_y = 7
+	},
 /turf/simulated/floor/carpet/purple/fancy/edge/sw,
 /area/station/science/research_director)
 "lJj" = (
@@ -24052,13 +24066,7 @@
 	dir = 1;
 	tag = "icon-pool (NORTH)"
 	},
-/obj/pool{
-	density = 0;
-	dir = 8;
-	icon = 'icons/obj/fluid.dmi';
-	icon_state = "ladder";
-	name = "ladder"
-	},
+/obj/pool/ladder,
 /obj/channel{
 	required_to_pass = 210
 	},
@@ -25163,6 +25171,12 @@
 	dir = 8;
 	icon_state = "pipe-c"
 	},
+/obj/item/reagent_containers/food/drinks/bottle/thegoodstuff,
+/obj/machinery/recharger/wall{
+	dir = 4;
+	pixel_x = 28;
+	pixel_y = 0
+	},
 /turf/simulated/floor/grass/random,
 /area/station/crew_quarters/captain)
 "mTV" = (
@@ -26242,16 +26256,6 @@
 	dir = 4
 	},
 /area/space)
-"nCr" = (
-/obj/machinery/computer/tetris,
-/obj/blind_switch/directional/west{
-	pixel_y = 4
-	},
-/obj/machinery/light_switch/directional/west{
-	pixel_y = -4
-	},
-/turf/simulated/floor/carpet/arcade,
-/area/station/crew_quarters/arcade)
 "nDs" = (
 /obj/disposalpipe/segment,
 /turf/simulated/floor/blueblack/corner{
@@ -27098,6 +27102,9 @@
 /obj/decal/tile_edge/line/green{
 	dir = 10;
 	icon_state = "line1"
+	},
+/obj/item/storage/secure/ssafe{
+	pixel_x = 26
 	},
 /turf/simulated/floor/carpet/arcade,
 /area/station/crew_quarters/captain)
@@ -28106,13 +28113,6 @@
 	},
 /turf/unsimulated/floor/sanitary,
 /area/station/crewquarters/cryotron)
-"oRN" = (
-/obj/decoration/toiletholder{
-	dir = 8;
-	pixel_x = 32
-	},
-/turf/simulated/floor/sanitary/blue,
-/area/station/bridge/execrestroom)
 "oSr" = (
 /obj/machinery/power/apc/autoname_west,
 /obj/cable{
@@ -35010,7 +35010,7 @@
 /area/ghostdrone_factory)
 "tBS" = (
 /obj/table/wood/auto,
-/obj/item/reagent_containers/food/snacks/spaghetti/spicy,
+/obj/item/reagent_containers/food/snacks/spaghetti/spicy/security,
 /obj/item/kitchen/utensil/fork{
 	pixel_x = 9;
 	pixel_y = 3
@@ -36414,10 +36414,6 @@
 /obj/item/bell/hop{
 	pixel_x = 4;
 	pixel_y = -9
-	},
-/obj/item/stamp/hop{
-	pixel_y = 11;
-	pixel_x = -4
 	},
 /obj/item/hand_labeler{
 	pixel_x = -3;
@@ -38823,7 +38819,10 @@
 /obj/machinery/light_switch/directional/north{
 	pixel_x = 10
 	},
-/obj/item/pen/crayon/golden,
+/obj/item/stamp/hop{
+	pixel_x = 3;
+	pixel_y = 9
+	},
 /turf/simulated/floor/carpet/green/fancy/edge/nw,
 /area/station/crew_quarters/hop)
 "wbm" = (
@@ -41106,6 +41105,13 @@
 	},
 /turf/space,
 /area/space)
+"xEz" = (
+/obj/decoration/toiletholder{
+	dir = 4;
+	pixel_x = 6
+	},
+/turf/simulated/floor/sanitary/blue,
+/area/station/bridge/execrestroom)
 "xEU" = (
 /obj/disposalpipe/segment,
 /obj/machinery/conveyor/EW{
@@ -66321,7 +66327,6 @@ aaa
 aaa
 aaa
 aaa
-aaa
 kYD
 kYD
 kYD
@@ -66337,8 +66342,9 @@ kYD
 kYD
 kYD
 kYD
-aaa
-aaa
+kYD
+kYD
+kYD
 aaa
 aaa
 aaa
@@ -66622,8 +66628,6 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
 kYD
 kYD
 kYD
@@ -66639,8 +66643,10 @@ kYD
 kYD
 kYD
 kYD
-aaa
-aaa
+kYD
+kYD
+kYD
+kYD
 aaa
 aaa
 aaa
@@ -66924,8 +66930,6 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
 kYD
 kYD
 kYD
@@ -66942,8 +66946,10 @@ kYD
 kYD
 kYD
 kYD
-aaa
-aaa
+kYD
+kYD
+kYD
+kYD
 aaa
 aaa
 aaa
@@ -67223,8 +67229,6 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
 kYD
 kYD
 kYD
@@ -67244,8 +67248,10 @@ kYD
 kYD
 kYD
 kYD
-aaa
-aaa
+kYD
+kYD
+kYD
+kYD
 aaa
 aaa
 aaa
@@ -67524,8 +67530,6 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
 kYD
 kYD
 kYD
@@ -67546,8 +67550,10 @@ kYD
 kYD
 kYD
 kYD
-aaa
-aaa
+kYD
+kYD
+kYD
+kYD
 aaa
 aaa
 aaa
@@ -67826,8 +67832,6 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
 kYD
 kYD
 kYD
@@ -67847,8 +67851,10 @@ kYD
 kYD
 kYD
 kYD
-aaa
-aaa
+kYD
+kYD
+kYD
+kYD
 aaa
 aaa
 aaa
@@ -68128,8 +68134,6 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
 kYD
 kYD
 kYD
@@ -68148,8 +68152,10 @@ kYD
 kYD
 kYD
 kYD
-aaa
-aaa
+kYD
+kYD
+kYD
+kYD
 aaa
 aaa
 aaa
@@ -68430,8 +68436,10 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
+kYD
+kYD
+kYD
+kYD
 kYD
 kYD
 kYD
@@ -68451,8 +68459,6 @@ kYD
 kYD
 kYD
 ajO
-aaa
-aaa
 aaa
 aaa
 aaa
@@ -68732,8 +68738,6 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
 kYD
 kYD
 kYD
@@ -68753,8 +68757,10 @@ kYD
 kYD
 kYD
 kYD
-aaa
-aaa
+kYD
+kYD
+kYD
+kYD
 aaa
 aaa
 aaa
@@ -69034,8 +69040,6 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
 kYD
 kYD
 kYD
@@ -69056,8 +69060,10 @@ kYD
 kYD
 kYD
 kYD
-aaa
-aaa
+kYD
+kYD
+kYD
+kYD
 aaa
 aaa
 aaa
@@ -69337,8 +69343,6 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
 kYD
 kYD
 kYD
@@ -69358,8 +69362,10 @@ kYD
 kYD
 kYD
 kYD
-aaa
-aaa
+kYD
+kYD
+kYD
+kYD
 aaa
 aaa
 aaa
@@ -69642,8 +69648,6 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
 kYD
 kYD
 kYD
@@ -69660,8 +69664,10 @@ kYD
 kYD
 kYD
 kYD
-aaa
-aaa
+kYD
+kYD
+kYD
+kYD
 aaa
 aaa
 aaa
@@ -69944,8 +69950,6 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
 kYD
 kYD
 kYD
@@ -69961,8 +69965,10 @@ kYD
 kYD
 kYD
 kYD
-aaa
-aaa
+kYD
+kYD
+kYD
+kYD
 aaa
 aaa
 aaa
@@ -70247,7 +70253,6 @@ aaa
 aaa
 aaa
 aaa
-aaa
 kYD
 kYD
 kYD
@@ -70263,8 +70268,9 @@ kYD
 kYD
 kYD
 kYD
-aaa
-aaa
+kYD
+kYD
+kYD
 aaa
 aaa
 aaa
@@ -76895,7 +76901,7 @@ xTP
 fOr
 avo
 baq
-cUC
+jkO
 bxH
 adM
 fhj
@@ -77219,7 +77225,7 @@ bAx
 xBG
 bmh
 biN
-nCr
+kfr
 bmh
 lye
 rEE
@@ -84513,7 +84519,7 @@ bJM
 mTN
 lyt
 mtl
-oRN
+xEz
 xXx
 pRS
 nfm
@@ -86917,7 +86923,7 @@ aQT
 iBE
 fRA
 vvL
-hIK
+lCD
 nvq
 aZD
 baL
