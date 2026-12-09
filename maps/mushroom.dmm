@@ -1312,12 +1312,6 @@
 	},
 /turf/simulated/floor/specialroom/bar,
 /area/station/crew_quarters/bar)
-"ajA" = (
-/obj/cable{
-	icon_state = "1-8"
-	},
-/turf/simulated/floor,
-/area/station/engine/inner)
 "ajB" = (
 /obj/cable{
 	icon_state = "0-8"
@@ -5414,12 +5408,6 @@
 	},
 /turf/simulated/floor,
 /area/station/engine/engineering)
-"boy" = (
-/obj/machinery/atmospherics/pipe/simple/insulated{
-	dir = 5
-	},
-/turf/simulated/floor/plating,
-/area/station/maintenance/northwest)
 "boz" = (
 /turf/simulated/wall/auto/reinforced/supernorn,
 /area/station/engine/gas)
@@ -8439,6 +8427,12 @@
 	dir = 4
 	},
 /area/station/hallway/primary/central)
+"ddr" = (
+/obj/cable{
+	icon_state = "1-8"
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/northwest)
 "ddG" = (
 /obj/machinery/vending/cigarette,
 /turf/simulated/floor,
@@ -10363,6 +10357,13 @@
 /obj/landmark/gps_waypoint,
 /turf/simulated/floor,
 /area/station/storage/tools)
+"eto" = (
+/obj/random_item_spawner/junk/some,
+/obj/cable{
+	icon_state = "2-4"
+	},
+/turf/simulated/floor/plating,
+/area/station/maintenance/northwest)
 "etw" = (
 /obj/table/reinforced/industrial/auto,
 /obj/item/chem_grenade/firefighting{
@@ -14225,9 +14226,7 @@
 	name = "Engine Room Shield";
 	opacity = 0
 	},
-/obj/machinery/atmospherics/pipe/simple/insulated{
-	dir = 10
-	},
+/obj/machinery/atmospherics/pipe/simple/insulated,
 /turf/simulated/floor/plating,
 /area/station/engine/inner)
 "hpD" = (
@@ -20332,13 +20331,6 @@
 	},
 /turf/simulated/floor,
 /area/station/engine/power)
-"lIn" = (
-/obj/machinery/atmospherics/pipe/simple/insulated{
-	dir = 10
-	},
-/obj/random_item_spawner/junk/some,
-/turf/simulated/floor/plating,
-/area/station/maintenance/northwest)
 "lIE" = (
 /turf/simulated/floor/black,
 /area/station/ai_monitored/armory)
@@ -21320,9 +21312,6 @@
 "moq" = (
 /obj/machinery/light/incandescent{
 	dir = 1
-	},
-/obj/cable{
-	icon_state = "4-8"
 	},
 /turf/simulated/floor,
 /area/station/engine/inner)
@@ -26433,9 +26422,6 @@
 	name = "Engine Room Shield";
 	opacity = 0
 	},
-/obj/machinery/atmospherics/pipe/simple/insulated{
-	dir = 5
-	},
 /turf/simulated/floor/plating,
 /area/station/engine/inner)
 "pID" = (
@@ -29175,15 +29161,6 @@
 /obj/mapping_helper/access/research_foyer,
 /turf/simulated/floor/plating,
 /area/station/maintenance/northeast)
-"rxO" = (
-/obj/cable{
-	icon_state = "1-2"
-	},
-/obj/cable{
-	icon_state = "2-4"
-	},
-/turf/simulated/floor,
-/area/station/engine/inner)
 "rya" = (
 /turf/simulated/wall/auto/supernorn,
 /area/station/medical/research)
@@ -35026,9 +35003,7 @@
 /area/station/engine/engineering)
 "vqY" = (
 /obj/mapping_helper/wingrille_spawn/auto/reinforced,
-/obj/machinery/atmospherics/pipe/simple/insulated{
-	dir = 5
-	},
+/obj/machinery/atmospherics/pipe/simple/insulated,
 /turf/simulated/floor/plating/airless,
 /area/station/maintenance/northwest)
 "vre" = (
@@ -36537,9 +36512,6 @@
 /area/station/crew_quarters/courtroom)
 "wsc" = (
 /obj/mapping_helper/wingrille_spawn/auto/reinforced,
-/obj/machinery/atmospherics/pipe/simple/insulated{
-	dir = 10
-	},
 /turf/simulated/floor/plating/airless,
 /area/station/maintenance/northwest)
 "wsD" = (
@@ -72368,11 +72340,11 @@ mnb
 vyr
 fhD
 aCV
-bDZ
-mDi
-efi
+eto
+mvJ
+uBJ
 jPN
-rxO
+jPN
 aaa
 aaa
 aaa
@@ -72670,11 +72642,11 @@ mnb
 bpt
 mBq
 ckT
-vSL
+ddr
 mDi
 efi
 aQT
-aZT
+urh
 aaa
 aaa
 aaa
@@ -72972,7 +72944,7 @@ mxj
 stn
 mIu
 aCV
-idM
+mDi
 mDi
 efi
 nJv
@@ -73274,11 +73246,11 @@ aCV
 aCV
 aCV
 aCV
-tMc
-mvJ
-uBJ
+mDi
+mDi
+mDi
 pHN
-ajA
+urh
 aaa
 aaa
 aaa
@@ -73576,9 +73548,9 @@ aaa
 aaa
 xyb
 vqY
-mDi
-mDi
-efi
+uYr
+uYr
+uYr
 hpB
 oMd
 aaa
@@ -73878,9 +73850,9 @@ aaa
 aaa
 blm
 wsc
-boy
 mDi
-efi
+mDi
+mDi
 dBr
 urh
 aaa
@@ -74180,9 +74152,9 @@ aaa
 aNM
 aNM
 aqs
-lIn
-uYr
-uYr
+bDZ
+mDi
+mDi
 nJv
 xPo
 aaa
