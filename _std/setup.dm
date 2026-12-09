@@ -72,12 +72,6 @@
 #define MIDSUMMER 1
 #endif
 
-#ifndef RP_MODE
-#if IS_IT_SATURDAY && (BUILD_TIME_WEEK % 2 == 1)
-#define GIBFEST 1
-#endif
-#endif
-
 // other toggles
 
 #define FOOTBALL_MODE 1

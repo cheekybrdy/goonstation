@@ -250,6 +250,8 @@ o+`        `-` ``..-:yooos-..----------..`
 //#define ENABLE_ARTEMIS
 /// Midsummer event toggle.
 //#define MIDSUMMER
+/// Gibfest event toggle.
+//#define GIBFEST
 
 // #endregion
 
